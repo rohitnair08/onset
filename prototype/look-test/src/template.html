@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F2EDE3">
+<title>Onset — Look test</title>
+<style>
+@font-face{font-family:"Instrument Serif";src:url(data:font/woff2;base64,{{F_IS}}) format("woff2");font-weight:400;font-style:normal;font-display:block}
+@font-face{font-family:"Instrument Serif";src:url(data:font/woff2;base64,{{F_ISI}}) format("woff2");font-weight:400;font-style:italic;font-display:block}
+@font-face{font-family:"Plex Mono";src:url(data:font/woff2;base64,{{F_PM4}}) format("woff2");font-weight:400;font-display:block}
+@font-face{font-family:"Plex Mono";src:url(data:font/woff2;base64,{{F_PM5}}) format("woff2");font-weight:500;font-display:block}
+@font-face{font-family:"Inter Tight";src:url(data:font/woff2;base64,{{F_IT}}) format("woff2");font-weight:100 900;font-display:block}
+
+:root{
+  --paper:#F2EDE3; --paper-2:#EAE3D6; --ink:#17140F; --ink-2:#5E574C; --ink-3:#8E8679;
+  --rule:rgba(23,20,15,.16); --red:#C23B22;
+  --serif:"Instrument Serif","Times New Roman",serif;
+  --mono:"Plex Mono",ui-monospace,Menlo,monospace;
+  --sans:"Inter Tight",system-ui,sans-serif;
+  --gx:22px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--paper)}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+
+/* paper tooth: fixed SVG noise, multiplied */
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.2;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .40  0 0 0 0 .33  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+
+.app{max-width:430px;margin:0 auto;min-height:100dvh;position:relative}
+.screen{display:none;min-height:100dvh}
+.screen.on{display:block}
+#start.on{display:flex;flex-direction:column}
+#start .colophon{margin-top:auto}
+
+/* shared type */
+.label{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:400}
+.label.red{color:var(--red)}
+.ink{color:var(--ink)}
+.it{font-style:italic}
+
+/* film still with grain */
+.still{position:relative;overflow:hidden;background:#1a1814}
+.still img{display:block;width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.05)}
+.still::after{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:overlay;opacity:.55;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>")}
+
+/* ============ SCREEN 1 · START ============ */
+.mast{padding:calc(14px + env(safe-area-inset-top)) var(--gx) 0}
+.mast-row{display:flex;align-items:baseline;justify-content:space-between}
+.wordmark{font-family:var(--serif);font-size:30px;line-height:1;letter-spacing:-.01em}
+.wordmark i{color:var(--red);font-style:normal}
+.rule2{margin-top:10px;border-top:1.5px solid var(--ink);height:3px;border-bottom:.5px solid var(--ink)}
+.mast-sub{display:flex;justify-content:space-between;padding-top:7px}
+
+.hero{margin:18px 0 0;position:relative}
+.hero .still{height:268px;margin:0 var(--gx)}
+.hero .still img{object-position:50% 42%}
+.cap{display:flex;justify-content:space-between;gap:12px;padding:8px var(--gx) 0}
+.frame-no{position:absolute;top:10px;left:calc(var(--gx) + 10px);z-index:2;font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:rgba(242,237,227,.85)}
+.frame-no.r{left:auto;right:calc(var(--gx) + 10px)}
+
+.ask{padding:26px var(--gx) 0}
+.ask h1{font-family:var(--serif);font-weight:400;font-size:62px;line-height:.9;letter-spacing:-.025em;margin-top:10px}
+.ask h1 em{color:var(--red)}
+
+.choices{margin:26px var(--gx) 0;border-top:1px solid var(--ink)}
+.choice{display:grid;grid-template-columns:34px 1fr auto;align-items:start;padding:16px 0 17px;border-bottom:1px solid var(--rule);text-align:left;width:100%}
+.choice .n{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--red);padding-top:9px}
+.choice .t{font-family:var(--serif);font-size:34px;line-height:1;letter-spacing:-.015em}
+.choice .d{font-size:13px;line-height:1.4;color:var(--ink-2);margin-top:6px;max-width:250px}
+.choice .go{font-family:var(--serif);font-size:30px;line-height:1;padding-top:2px;transition:transform .25s}
+.choice:active .go,.choice:hover .go{transform:translateX(4px)}
+.choice:hover .t{font-style:italic}
+
+.colophon{display:flex;justify-content:space-between;align-items:center;padding:16px var(--gx) calc(22px + env(safe-area-inset-bottom))}
+.live{display:inline-flex;align-items:center;gap:7px}
+.live::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--red)}
+
+/* ============ SCREEN 2 · FEED ============ */
+.bar{position:sticky;top:0;z-index:20;background:var(--paper);padding:calc(12px + env(safe-area-inset-top)) var(--gx) 10px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;border-bottom:1px solid var(--rule)}
+.bar .wordmark{font-size:24px}
+.bar .r{justify-self:end}
+
+.head{padding:22px var(--gx) 0}
+.head-top{display:flex;justify-content:space-between}
+.head h1{font-family:var(--serif);font-weight:400;font-size:66px;line-height:.86;letter-spacing:-.03em;margin-top:14px}
+.head h1 em{color:var(--red)}
+.head .dek{font-family:var(--serif);font-style:italic;font-size:18px;line-height:1.25;color:var(--ink-2);margin-top:10px;max-width:330px}
+.head .dek b.r{color:var(--red)}
+.head .dek b{font-weight:400;color:var(--ink);font-style:normal}
+
+.filters{display:flex;gap:18px;padding:18px var(--gx) 0;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--ink);margin:0 0 0;}
+.filters::-webkit-scrollbar{display:none}
+.filters button{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);padding:0 0 10px;white-space:nowrap;border-bottom:2px solid transparent;margin-bottom:-1px}
+.filters button.on{color:var(--ink);border-color:var(--red)}
+.filters sup{font-size:8px;margin-left:3px;letter-spacing:0;vertical-align:4px}
+.filters-wrap{margin:0 var(--gx)}
+.filters-wrap .filters{padding-left:0;padding-right:0}
+
+.entry{padding:20px var(--gx) 26px;border-bottom:1px solid var(--ink)}
+.entry-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
+.entry-top .no{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;color:var(--ink);font-weight:500}
+.entry .still{aspect-ratio:16/9.4}
+.stamp{position:absolute;right:12px;bottom:12px;z-index:3;transform:rotate(-5deg);border:1.5px solid var(--red);color:var(--red);background:rgba(242,237,227,.94);padding:5px 8px 4px;font-family:var(--mono);font-weight:500;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;line-height:1.25;text-align:center}
+.stamp b{display:block;font-family:var(--serif);font-weight:400;font-size:17px;letter-spacing:0;text-transform:none;font-style:italic}
+.slate{position:absolute;left:0;top:0;z-index:3;font-family:var(--mono);font-size:8.5px;letter-spacing:.16em;color:var(--paper);background:var(--ink);padding:5px 8px 4px;line-height:1}
+
+.entry h2{font-family:var(--serif);font-weight:400;font-size:44px;line-height:.95;letter-spacing:-.02em;margin-top:16px}
+.logline{font-family:var(--serif);font-style:italic;font-size:17px;line-height:1.3;color:var(--ink-2);margin-top:6px}
+
+.sheet{display:grid;grid-template-columns:1.05fr 1fr 1fr;margin-top:16px;border-top:1px solid var(--ink)}
+.sheet > div{padding:8px 10px 9px 0;border-bottom:1px solid var(--rule)}
+.sheet > div + div{padding-left:10px;border-left:1px solid var(--rule)}
+.sheet > div:nth-child(4){padding-left:0;border-left:0}
+.sheet .v{font-size:14px;line-height:1.25;margin-top:4px;font-weight:450;letter-spacing:-.005em}
+.sheet .v small{display:block;font-size:12px;color:var(--ink-2);font-weight:400}
+
+.needs{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px}
+.needs .label{margin-right:4px}
+.tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--ink);padding:5px 8px 4px;line-height:1}
+.tag.match{border-color:var(--red);color:var(--red)}
+.tag.match::after{content:" ✕";display:none}
+
+.act{display:flex;justify-content:space-between;align-items:center;margin-top:18px}
+.act .who{font-size:12.5px;color:var(--ink-2);line-height:1.35}
+.act .who b{font-weight:500;color:var(--ink)}
+.btn{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;background:var(--ink);color:var(--paper);padding:12px 14px 11px;line-height:1;white-space:nowrap}
+.btn span{font-family:var(--serif);font-size:17px;letter-spacing:0;margin-left:8px;vertical-align:-1px;line-height:0}
+
+.end{padding:28px var(--gx) 110px;text-align:center}
+.end .serif{font-family:var(--serif);font-style:italic;font-size:22px;margin-top:8px}
+
+.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:430px;z-index:30;background:var(--paper);border-top:1px solid var(--ink);display:grid;grid-template-columns:repeat(4,1fr);padding:0 var(--gx) calc(12px + env(safe-area-inset-bottom))}
+.tabs a{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);padding:13px 0 0;position:relative}
+.tabs a:not(:first-child){text-align:center}
+.tabs a:last-child{text-align:right}
+.tabs a.on{color:var(--ink)}
+.tabs a.on::before{content:"";position:absolute;top:-1px;left:0;width:22px;height:3px;background:var(--red)}
+.tabs a .ct{color:var(--red);margin-left:3px}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ================= SCREEN 1 · START ================= -->
+<section class="screen" id="start">
+  <header class="mast">
+    <div class="mast-row">
+      <div class="wordmark">Onset<i>.</i></div>
+      <div class="label">Call sheet Nº 001</div>
+    </div>
+    <div class="rule2"></div>
+    <div class="mast-sub">
+      <span class="label">Crew, matched</span>
+      <span class="label">Los Angeles — Fall ’26</span>
+    </div>
+  </header>
+
+  <figure class="hero">
+    <span class="frame-no">→ 14A</span>
+    <span class="frame-no r">KODAK 5222</span>
+    <div class="still"><img src="{{I_PROJ}}" alt="A projector beam cutting through haze"></div>
+    <figcaption class="cap">
+      <span class="label">Fig. 1</span>
+      <span class="label">Reel two, second screening — Echo Park</span>
+    </figcaption>
+  </figure>
+
+  <div class="ask">
+    <div class="label">Before we roll</div>
+    <h1>What do you<br>want to <em class="it">do?</em></h1>
+  </div>
+
+  <nav class="choices">
+    <a class="choice" href="#feed" onclick="go('feed')">
+      <span class="n">A.</span>
+      <span><div class="t">Make a film</div><div class="d">Post your project. We match you with crew by role and genre, then lock the date.</div></span>
+      <span class="go">→</span>
+    </a>
+    <a class="choice" href="#feed" onclick="go('feed')">
+      <span class="n">B.</span>
+      <span><div class="t">Join a crew</div><div class="d">Browse open calls that need your role. $0 to $500 a day.</div></span>
+      <span class="go">→</span>
+    </a>
+  </nav>
+
+  <footer class="colophon">
+    <span class="label ink live">38 shoots casting crew this week</span>
+    <span class="label">Est. 2026</span>
+  </footer>
+</section>
+
+<!-- ================= SCREEN 2 · FEED ================= -->
+<section class="screen" id="feed">
+  <header class="bar">
+    <a class="label ink" href="#start" onclick="go('start')">← Start</a>
+    <div class="wordmark">Onset<i>.</i></div>
+    <a class="label ink r" href="#feed">Filter</a>
+  </header>
+
+  <div class="head">
+    <div class="head-top">
+      <span class="label ink">B. — Join a crew</span>
+      <span class="label">Week 46 · Nov 09–15</span>
+    </div>
+    <h1>Open <em class="it">calls</em></h1>
+    <p class="dek">Three shoots need a <b class="r">DP</b> or a <b class="r">Gaffer</b> in Los Angeles. Your roles are marked in red.</p>
+  </div>
+
+  <div class="filters-wrap">
+    <div class="filters">
+      <button class="on">Your roles<sup>3</sup></button>
+      <button>Horror</button>
+      <button>Drama</button>
+      <button>Thriller</button>
+      <button>Paid only</button>
+      <button>This month</button>
+    </div>
+  </div>
+
+  <!-- entry 1 -->
+  <article class="entry">
+    <div class="entry-top"><span class="no">Nº 014</span><span class="label">Posted 2 days ago</span></div>
+    <div class="still">
+      <span class="slate">SC. 04 — EXT. SUNSET BLVD — NIGHT</span>
+      <img src="{{I_STREET}}" alt="An empty street at night">
+      <div class="stamp">Open call<b>2 roles</b></div>
+    </div>
+    <h2>Basement Tapes</h2>
+    <p class="logline">A tape found under the stairs keeps recording after it’s switched off.</p>
+    <div class="sheet">
+      <div><div class="label">Genre</div><div class="v">Horror<small>Short, 12 min</small></div></div>
+      <div><div class="label">Shoot</div><div class="v">Sat, Nov 14<small>Call 6:00 PM</small></div></div>
+      <div><div class="label">Location</div><div class="v">Echo Park<small>Interior, house</small></div></div>
+      <div><div class="label">Rate</div><div class="v">$150 / day</div></div>
+      <div><div class="label">Crew</div><div class="v">4 of 6</div></div>
+      <div><div class="label">Format</div><div class="v">16mm</div></div>
+    </div>
+    <div class="needs"><span class="label">Needs</span><span class="tag match">Director of Photography</span><span class="tag match">Gaffer</span></div>
+    <div class="act">
+      <div class="who">Dir. <b>Mara Okafor</b><br>2 shorts, 1 festival pick</div>
+      <a class="btn" href="#feed">I’m in<span>→</span></a>
+    </div>
+  </article>
+
+  <!-- entry 2 -->
+  <article class="entry">
+    <div class="entry-top"><span class="no">Nº 015</span><span class="label">Posted 5 days ago</span></div>
+    <div class="still">
+      <span class="slate">SC. 11 — EXT. DRY LAKE — DAWN</span>
+      <img src="{{I_DESERT}}" alt="Desert dunes under a pale sun">
+    </div>
+    <h2>Salt Flats</h2>
+    <p class="logline">Two sisters drive their father’s ashes to the one place he never took them.</p>
+    <div class="sheet">
+      <div><div class="label">Genre</div><div class="v">Drama<small>Short, 18 min</small></div></div>
+      <div><div class="label">Shoot</div><div class="v">Dec 5–6<small>Sat & Sun</small></div></div>
+      <div><div class="label">Location</div><div class="v">El Mirage<small>2 hrs, carpool</small></div></div>
+      <div><div class="label">Rate</div><div class="v">$300 / day</div></div>
+      <div><div class="label">Crew</div><div class="v">5 of 7</div></div>
+      <div><div class="label">Format</div><div class="v">Digital, 4K</div></div>
+    </div>
+    <div class="needs"><span class="label">Needs</span><span class="tag match">Director of Photography</span><span class="tag">Sound</span></div>
+    <div class="act">
+      <div class="who">Dir. <b>Jun Park</b><br>First short</div>
+      <a class="btn" href="#feed">I’m in<span>→</span></a>
+    </div>
+  </article>
+
+  <!-- entry 3 -->
+  <article class="entry">
+    <div class="entry-top"><span class="no">Nº 016</span><span class="label">Posted today</span></div>
+    <div class="still">
+      <span class="slate">SC. 01 — EXT. LOT — MAGIC HOUR</span>
+      <img src="{{I_DUSK}}" alt="A lone figure silhouetted at dusk">
+    </div>
+    <h2>Late Shift</h2>
+    <p class="logline">A night-shift cashier realizes the same customer has come in every hour.</p>
+    <div class="sheet">
+      <div><div class="label">Genre</div><div class="v">Thriller<small>Short, 9 min</small></div></div>
+      <div><div class="label">Shoot</div><div class="v">Fri, Nov 20<small>Overnight</small></div></div>
+      <div><div class="label">Location</div><div class="v">Koreatown<small>24-hr market</small></div></div>
+      <div><div class="label">Rate</div><div class="v">$0 + meals<small>Credit, deferred</small></div></div>
+      <div><div class="label">Crew</div><div class="v">3 of 5</div></div>
+      <div><div class="label">Format</div><div class="v">Digital</div></div>
+    </div>
+    <div class="needs"><span class="label">Needs</span><span class="tag match">Gaffer</span><span class="tag">1st AC</span></div>
+    <div class="act">
+      <div class="who">Dir. <b>Theo Alvarez</b><br>3 shorts</div>
+      <a class="btn" href="#feed">I’m in<span>→</span></a>
+    </div>
+  </article>
+
+  <div class="end">
+    <div class="label">— End of reel —</div>
+    <div class="serif">New calls post every Monday.</div>
+  </div>
+
+  <nav class="tabs">
+    <a class="on" href="#feed">Calls</a>
+    <a href="#feed">Shoots</a>
+    <a href="#feed">Chat<span class="ct">2</span></a>
+    <a href="#feed">You</a>
+  </nav>
+</section>
+
+</div>
+<script>
+function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0)}
+function route(){var h=(location.hash||'#start').slice(1).split('@');go(h[0]==='feed'?'feed':'start');if(h[1])window.scrollTo(0,+h[1])}
+window.addEventListener('hashchange',route);route();
+</script>
+</body>
+</html>

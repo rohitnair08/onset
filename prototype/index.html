@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F5F0E6"><title>Onset</title>
+<style>
+:root{--bg:#F5F0E6;--outer:#ECE6D9;--ink:#111;--muted:#6b665c;--line:#111;--accent:#8a1c1c;--font:"Times New Roman",Times,serif;--fs:16px;--lw:1px;--tap:48px}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--outer)}
+body{font-family:var(--font);color:var(--ink);font-size:var(--fs);line-height:1.35}
+.app{position:relative;width:100%;max-width:430px;height:100vh;height:100dvh;margin:0 auto;background:var(--bg);overflow:hidden;border-left:var(--lw) solid var(--line);border-right:var(--lw) solid var(--line)}
+@media (max-width:430px){.app{border:0}}
+.screen{position:absolute;inset:0;display:none;flex-direction:column}
+.screen.on{display:flex}
+header{display:flex;align-items:center;justify-content:space-between;min-height:calc(52px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 16px 0;border-bottom:var(--lw) solid var(--line);flex:none;font-size:14px;letter-spacing:.06em;text-transform:uppercase}
+.back{min-width:var(--tap);min-height:var(--tap);background:none;border:0;font:inherit;text-align:left;color:var(--ink);cursor:pointer}
+main{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:18px 20px 24px}
+footer{flex:none;padding:12px 20px calc(12px + env(safe-area-inset-bottom));border-top:var(--lw) solid var(--line);background:var(--bg)}
+h1{font-weight:normal;font-size:30px;line-height:1.1;margin-bottom:8px}
+h2{font-weight:normal;font-size:19px;margin:18px 0 6px}
+.muted{color:var(--muted)}.small{font-size:14px}
+.btn{display:block;width:100%;min-height:52px;border:var(--lw) solid var(--line);background:var(--ink);color:var(--bg);font:inherit;font-size:18px;cursor:pointer}
+.btn.ghost{background:none;color:var(--ink)}
+.btn:disabled{opacity:.45}
+.btn+.btn{margin-top:10px}
+label{display:block;font-size:13px;text-transform:uppercase;letter-spacing:.06em;margin:16px 0 6px}
+input[type=text]{width:100%;min-height:var(--tap);border:0;border-bottom:var(--lw) solid var(--line);background:none;font:inherit;font-size:18px;border-radius:0;outline:none;color:var(--ink)}
+input[type=range]{width:100%;height:var(--tap);accent-color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 14px;border:var(--lw) solid var(--line);background:none;font:inherit;font-size:16px;color:var(--ink);cursor:pointer}
+.chip.sel{background:var(--ink);color:var(--bg)}
+.box{border:var(--lw) solid var(--line);padding:14px;margin-top:12px}
+.row{display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:40px;border-bottom:var(--lw) solid var(--line)}
+.row:last-child{border-bottom:0}
+.note{font-style:italic;font-size:14px;color:var(--muted);margin-top:14px}
+/* start */
+.start main{display:flex;flex-direction:column;justify-content:center}
+.logo{font-size:56px;letter-spacing:-.01em;border-bottom:var(--lw) solid var(--line);padding-bottom:10px;margin-bottom:28px}
+.big{min-height:110px;text-align:left;padding:16px 18px}
+.big span{display:block;font-size:14px;opacity:.75;margin-top:4px}
+/* feed */
+.proj h3{font-weight:normal;font-size:22px}
+.proj .btn{margin-top:12px;min-height:48px}
+.tag{display:inline-block;border:var(--lw) solid var(--line);padding:1px 8px;font-size:13px;margin:6px 4px 0 0}
+/* match */
+.prog{height:6px;border:var(--lw) solid var(--line);margin:6px 0 4px}.prog div{height:100%;width:0;background:var(--ink);transition:width .5s}
+.slots{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;font-size:13px;text-align:center}
+.slots div{border:var(--lw) solid var(--line);padding:6px 2px}.slots div.f{background:var(--ink);color:var(--bg)}
+.card{border:var(--lw) solid var(--line);padding:20px;margin-top:14px;min-height:260px;display:flex;flex-direction:column;transition:transform .3s,opacity .3s;background:var(--bg)}
+.card .nm{font-size:40px;line-height:1}
+.card.out-l{transform:translateX(-120%) rotate(-10deg);opacity:0}.card.out-r{transform:translateX(120%) rotate(10deg);opacity:0}
+.two{display:flex;gap:10px}.two .btn{flex:1;margin:0}
+/* date */
+.cal{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.mini{border:var(--lw) solid var(--line);padding:8px;font-size:14px}
+.mini .d{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-top:6px}
+.mini .d i{aspect-ratio:1;border:.5px solid var(--line)}.mini .d i.b{background:var(--ink)}.mini .d i.s{outline:2px solid var(--accent);outline-offset:-1px}
+.suggest{border:2px solid var(--line);padding:18px;text-align:center;margin-top:14px;position:relative;overflow:hidden}
+.suggest .date{font-size:40px;line-height:1.1}
+.stamp{position:absolute;top:50%;left:50%;border:3px solid var(--accent);color:var(--accent);background:rgba(245,240,230,.75);font-size:28px;padding:4px 14px;letter-spacing:.1em;white-space:nowrap;text-transform:uppercase;transform:translate(-50%,-50%) rotate(-9deg) scale(3);opacity:0;pointer-events:none}
+.locked .stamp{transform:translate(-50%,-50%) rotate(-9deg) scale(1);opacity:1;animation:stamp .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes stamp{from{transform:translate(-50%,-50%) rotate(-9deg) scale(3);opacity:0}}
+.locked{animation:shake .3s .35s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+/* chat */
+.msg{margin:8px 0;max-width:82%;border:var(--lw) solid var(--line);padding:8px 10px}
+.msg.me{margin-left:auto;background:var(--ink);color:var(--bg)}
+.msg b{display:block;font-size:12px;font-weight:normal;text-transform:uppercase;letter-spacing:.06em}
+.stars{display:flex}.stars button{min-width:40px;min-height:44px;background:none;border:0;font-size:22px;color:var(--ink);cursor:pointer;font-family:var(--font)}
+/* sheet + overlay */
+.scrim{position:absolute;inset:0;background:rgba(17,17,17,.35);display:none;z-index:9}
+.scrim.on{display:block}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--bg);border-top:var(--lw) solid var(--line);padding:18px 20px calc(16px + env(safe-area-inset-bottom));max-height:88%;overflow-y:auto;animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(100%)}}
+.grab{width:40px;height:3px;background:var(--ink);margin:0 auto 12px}
+.overlay{position:absolute;inset:0;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;z-index:8}
+.overlay.on{display:flex;animation:fade .25s}
+@keyframes fade{from{opacity:0}}
+</style></head><body>
+<div class="app" id="app">
+
+<section class="screen start" id="start"><main>
+<div class="logo">Onset</div>
+<h1>What do you want to do?</h1>
+<p class="muted" style="margin-bottom:22px">No sign-up. Just pick one.</p>
+<button class="btn big" data-go="post">Make a film<span>Get work done: post an idea, find crew</span></button>
+<button class="btn ghost big" data-go="feed">Join a crew<span>Do work: browse projects that need you</span></button>
+<p class="note">Sample prototype. All people, projects and places are fictional.</p>
+</main></section>
+
+<section class="screen" id="feed"><header><button class="back">&larr; Back</button><span>Open projects</span><span style="width:48px"></span></header>
+<main><p class="small muted">Matched to Horror &amp; Drama, any role. Change later.</p><div id="feedlist"></div>
+<p class="note">Give and get: crew one project to unlock posting your own.</p></main></section>
+
+<section class="screen" id="post"><header><button class="back">&larr; Back</button><span>Post your idea</span><span style="width:48px"></span></header>
+<main><h1>Post your idea</h1><p class="small muted">One step. You can add details later.</p>
+<label for="ptitle">Title</label><input type="text" id="ptitle" value="Basement Tapes">
+<label>Genre</label><div class="chips single"><button class="chip sel">Horror</button><button class="chip">Drama</button><button class="chip">Comedy</button><button class="chip">Sci-fi</button></div>
+<label>Roles needed</label><div class="chips" id="proles"><button class="chip sel">DP</button><button class="chip sel">Gaffer</button><button class="chip sel">Sound</button><button class="chip sel">Editor</button><button class="chip">Actor</button></div>
+<p class="note">Shoot window: any weekend in Nov. Budget under $5K. (Defaults, editable later.)</p></main>
+<footer><button class="btn" id="postBtn">Find my crew</button></footer></section>
+
+<section class="screen" id="match"><header><button class="back">&larr; Back</button><span>Basement Tapes</span><span style="width:48px"></span></header>
+<main><div class="row" style="border:0;min-height:0"><span class="small">Crew</span><span class="small"><span id="fill">0</span>/4 filled</span></div>
+<div class="prog"><div id="pbar"></div></div><div class="slots" id="slots"></div>
+<div id="cardwrap"></div>
+<div class="overlay" id="pop"><p class="small muted">IT'S A MATCH</p><h1 style="font-size:46px;margin:10px 0" id="pname"></h1><p id="prole"></p><button class="btn" id="pok" style="margin-top:22px;max-width:260px">Keep going</button></div></main>
+<footer><div class="two" id="swipeBtns"><button class="btn ghost" id="skip">Skip</button><button class="btn" id="connect">Connect</button></div>
+<button class="btn" id="toDate" style="display:none">Crew full. Pick a date</button></footer></section>
+
+<section class="screen" id="date"><header><button class="back">&larr; Back</button><span>Pick a date</span><span style="width:48px"></span></header>
+<main><p class="small muted">4 calendars synced &middot; November 2026</p>
+<div class="cal" id="cals" style="margin-top:10px"></div>
+<div class="suggest" id="sug"><p class="small muted">EVERYONE IS FREE</p><div class="date">Sat Nov 14</div><p class="small">Call 8:00 AM &middot; wrap by 8:00 PM</p><div class="stamp">Date locked</div></div>
+<p class="note">Nobody pays to confirm. No-show fee only if the organizer confirms a no-show.</p></main>
+<footer><button class="btn" id="lock">Lock date</button><button class="btn" id="toChat" style="display:none">Open crew chat</button></footer></section>
+
+<section class="screen" id="chat"><header><button class="back">&larr; Back</button><span>Basement Tapes crew</span><span style="width:48px"></span></header>
+<main><p class="small muted">Group auto-created &middot; 5 members</p>
+<div class="box"><p class="small muted">CALL SHEET</p>
+<div class="row"><span>Date</span><span>Sat Nov 14</span></div><div class="row"><span>Call</span><span>8:00 AM</span></div>
+<div class="row"><span>Location</span><span style="text-align:right">12 Elm Ct, basement</span></div><div class="row"><span>Crew</span><span style="text-align:right">Dir, DP, Gaffer, Sound, Ed</span></div></div>
+<div class="msg"><b>Jordan &middot; DP</b>Bringing the FX3 and two primes.</div>
+<div class="msg"><b>Sam &middot; Gaffer</b>How many outlets down there?</div>
+<div class="msg me"><b>You</b>Four, one breaker. Photos tonight.</div>
+<div class="msg"><b>Riya &middot; Sound</b>I'll record room tone Friday.</div></main>
+<footer><button class="btn" data-go="wrap">After the shoot</button></footer></section>
+
+<section class="screen" id="wrap"><header><button class="back">&larr; Back</button><span>Wrap</span><span style="width:48px"></span></header>
+<main><div class="box" style="text-align:center;margin-top:0"><p class="small muted">EDIT DEADLINE</p><div style="font-size:32px">Edit due in 12 days</div><p class="small">Alex, Editor &middot; Thu Nov 26</p></div>
+<div class="box"><p class="small muted">SCREENING NIGHT</p><p style="font-size:20px">Fri Dec 4 &middot; 7:30 PM</p><p class="small">Back room, Lumen Cafe (fictional)</p></div>
+<div class="box"><p class="small">Credits added to everyone's profile: <i>Basement Tapes</i> (2026)</p></div>
+<h2>Rate your crew</h2><div id="rates"></div>
+<h2>Director rating</h2><div class="row"><span>Organizer</span><span>&#9733;&#9733;&#9733;&#9733;&#9733; 4.9</span></div>
+<p class="note">Crew rate directors too. Ratings appear once both sides submit.</p></main>
+<footer><button class="btn ghost" id="restart">Start over</button></footer></section>
+
+<div class="scrim" id="scrim"><div class="sheet"><div class="grab"></div>
+<h2 style="margin-top:0">Quick profile</h2><p class="small muted">So the crew knows who you are. Takes 10 seconds.</p>
+<label for="sname">Name</label><input type="text" id="sname" placeholder="Your name" value="Maya Reyes">
+<label>Role</label><div class="chips single" id="srole"><button class="chip sel">Writer-Director</button><button class="chip">DP</button><button class="chip">Editor</button><button class="chip">Gaffer</button><button class="chip">Actor</button><button class="chip">Sound</button></div>
+<label for="srate">Minimum rate: <span id="rv">$0</span>/day</label><input type="range" id="srate" min="0" max="500" step="10" value="0">
+<button class="btn" id="sdone" style="margin-top:16px">Save &amp; continue</button>
+<button class="btn ghost" id="scancel">Not now</button></div></div>
+</div>
+<script>
+(function(){
+var $=function(id){return document.getElementById(id)},cur='start',hist=[],profiled=false,after=null;
+function go(id,push){if(push!==false&&cur!==id)hist.push(cur);cur=id;document.querySelectorAll('.screen').forEach(function(s){s.classList.toggle('on',s.id===id)});var m=document.querySelector('#'+id+' main');if(m)m.scrollTop=0}
+document.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){go(b.dataset.go)}});
+document.querySelectorAll('.back').forEach(function(b){b.onclick=function(){go(hist.pop()||'start',false)}});
+document.addEventListener('click',function(e){var t=e.target;if(!t.classList||!t.classList.contains('chip'))return;var c=t.parentNode;if(c.classList.contains('single'))c.querySelectorAll('.chip').forEach(function(x){x.classList.remove('sel')});t.classList.toggle('sel')});
+// lazy profile
+function needProfile(role,fn){if(profiled)return fn();after=fn;if(role)$('srole').querySelectorAll('.chip').forEach(function(c){c.classList.toggle('sel',c.textContent===role)});$('scrim').classList.add('on')}
+$('srate').oninput=function(){$('rv').textContent='$'+this.value};
+$('sdone').onclick=function(){profiled=true;$('scrim').classList.remove('on');if(after)after();after=null};
+$('scancel').onclick=function(){$('scrim').classList.remove('on');after=null};
+// feed
+var projects=[{t:'Basement Tapes',g:'Horror',r:['DP','Gaffer'],w:'Any Nov weekend',b:'Under $5K'},{t:'Salt Flats',g:'Drama',r:['Sound','Editor'],w:'Dec 5 to 6',b:'$50/day'},{t:'Late Shift',g:'Horror',r:['Actor','Gaffer'],w:'Nov weeknights',b:'Deferred + meals'}];
+$('feedlist').innerHTML=projects.map(function(p,k){return '<div class="box proj"><h3>'+p.t+'</h3><span class="tag">'+p.g+'</span>'+p.r.map(function(r){return '<span class="tag">needs '+r+'</span>'}).join('')+'<p class="small muted" style="margin-top:8px">'+p.w+' &middot; '+p.b+'</p><button class="btn" data-join="'+k+'">I\'m in</button></div>'}).join('');
+$('feedlist').addEventListener('click',function(e){var k=e.target.dataset.join;if(k===undefined)return;var b=e.target;needProfile('DP',function(){b.textContent='You\'re in. Organizer notified';b.disabled=true;if(k==='0')setTimeout(function(){go('date')},700)})});
+// post
+$('postBtn').onclick=function(){needProfile('Writer-Director',function(){go('match')})};
+// match
+var people=[{n:'Jordan',r:'DP',g:'Horror',m:'$0 min',x:'4 shorts, owns an FX3'},{n:'Sam',r:'Gaffer',g:'Horror, Thriller',m:'$50 min',x:'2 shorts, has a light kit'},{n:'Casey',r:'Sound',g:'Comedy',m:'$200 min',x:'1 short'},{n:'Riya',r:'Sound',g:'Drama, Horror',m:'$0 min',x:'Boom + recorder'},{n:'Alex',r:'Editor',g:'Horror',m:'$50 flat',x:'6 shorts, Resolve'}];
+var roles=['DP','Gaffer','Sound','Editor'],filled={},i=0;
+function slots(){var f=Object.keys(filled).length;$('fill').textContent=f;$('pbar').style.width=f*25+'%';$('slots').innerHTML=roles.map(function(r){return '<div class="'+(filled[r]?'f':'')+'">'+r+'<br>'+(filled[r]||'open')+'</div>'}).join('');if(f===4){$('swipeBtns').style.display='none';$('toDate').style.display='block'}}
+function card(){if(Object.keys(filled).length===4||i>=people.length){$('cardwrap').innerHTML='<div class="card"><p style="margin:auto;text-align:center;font-size:22px">Crew full.<br><span class="small muted">Everyone said yes.</span></p></div>';return}
+var p=people[i];$('cardwrap').innerHTML='<div class="card" id="c"><p class="small muted">Suggested for '+p.r+'</p><div style="flex:1"></div><div class="nm">'+p.n+'</div><p style="font-size:20px">'+p.r+'</p><div class="box"><div class="row"><span>Genres</span><span>'+p.g+'</span></div><div class="row"><span>Rate</span><span>'+p.m+'</span></div><div class="row"><span>Work</span><span>'+p.x+'</span></div></div></div>'}
+function swipe(dir){var c=$('c');if(!c)return;c.classList.add(dir>0?'out-r':'out-l');var p=people[i];setTimeout(function(){i++;if(dir>0){filled[p.r]=p.n;$('pname').textContent=p.n;$('prole').textContent=p.r+' is in on Basement Tapes';$('pop').classList.add('on')}slots();card()},280)}
+$('skip').onclick=function(){swipe(-1)};$('connect').onclick=function(){swipe(1)};$('pok').onclick=function(){$('pop').classList.remove('on')};
+$('toDate').onclick=function(){go('date')};slots();card();
+// date
+var names=['You','Jordan','Sam','Riya'];$('cals').innerHTML=names.map(function(n,k){var d='';for(var j=0;j<28;j++){var s=j===13;var busy=!s&&((j*7+k*5)%3===0);d+='<i class="'+(busy?'b':'')+(s?' s':'')+'"></i>'}return '<div class="mini">'+n+' &middot; synced<div class="d">'+d+'</div></div>'}).join('');
+$('lock').onclick=function(){var s=$('sug');s.classList.remove('locked');void s.offsetWidth;s.classList.add('locked');this.style.display='none';$('toChat').style.display='block'};
+$('toChat').onclick=function(){go('chat')};
+// wrap
+$('rates').innerHTML=['Jordan, DP','Sam, Gaffer','Riya, Sound','Alex, Editor'].map(function(n){return '<div class="row"><span>'+n+'</span><span class="stars">'+[1,2,3,4,5].map(function(v){return '<button data-v="'+v+'" aria-label="'+v+' stars">&#9734;</button>'}).join('')+'</span></div>'}).join('');
+$('rates').addEventListener('click',function(e){var v=+e.target.dataset.v;if(!v)return;e.target.parentNode.querySelectorAll('button').forEach(function(x){x.innerHTML=+x.dataset.v<=v?'&#9733;':'&#9734;'})});
+$('restart').onclick=function(){hist=[];go('start',false)};
+// demo deep links: #feed #post #match #date #chat #wrap, plus +sheet +lock +pop +full
+// Open on the start screen unless a demo hash names another screen.
+var h=location.hash.slice(1).split('+');if(h[0]&&$(h[0]))go(h[0],false);else go('start',false);
+if(h.indexOf('sheet')>-1)$('scrim').classList.add('on');
+if(h.indexOf('full')>-1){profiled=true;['Jordan','Sam','Riya','Alex'].forEach(function(n,k){filled[roles[k]]=n});i=people.length;slots();card()}
+if(h.indexOf('pop')>-1){filled.DP='Jordan';i=1;slots();card();$('pname').textContent='Jordan';$('prole').textContent='DP is in on Basement Tapes';$('pop').classList.add('on')}
+if(h.indexOf('lock')>-1)$('lock').click();
+window.__onsetReady=true;
+})();
+</script></body></html>

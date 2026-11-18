@@ -1,0 +1,51 @@
+// DRAFT QUESTIONS ONLY. This Apps Script creates a form. It is not a set of answers.
+// The project files include no survey responses and no waitlist.
+//
+// Onset 1-minute survey. Run createOnsetSurvey() once. Edit text here and re-run to make a fresh form.
+function createOnsetSurvey() {
+  var form = FormApp.create('Onset: 1-minute filmmaker survey');
+  form.setDescription("We're building an app that matches you with a film crew and locks a shoot date. 1 minute, anonymous.");
+  form.setCollectEmail(false);
+  try { form.setRequireLogin(false); } catch (e) { Logger.log('setRequireLogin: ' + e); }
+  form.setLimitOneResponsePerUser(false);
+  form.setProgressBar(false);
+
+  // Q1
+  form.addMultipleChoiceItem().setTitle("Do you have a film idea or script you haven't made yet?")
+    .setChoiceValues(['Yes', 'No']).setRequired(true);
+
+  // Q2 with Other -> required text
+  var q2 = form.addMultipleChoiceItem().setTitle("What's stopping you?").setRequired(true);
+  var p2 = form.addPageBreakItem().setTitle('Tell us more');
+  form.addParagraphTextItem().setTitle("You picked Other: what's stopping you?").setRequired(true);
+  var p3 = form.addPageBreakItem().setTitle('A few more');
+  q2.setChoices([
+    q2.createChoice('No crew', p3), q2.createChoice('No money', p3), q2.createChoice('No time', p3),
+    q2.createChoice("Don't know where to start", p3), q2.createChoice('Other', p2)
+  ]);
+
+  // Q3
+  form.addMultipleChoiceItem().setTitle("Would you crew on someone's short for $0 if they crewed on yours later?")
+    .setChoiceValues(['Yes', 'Maybe', 'No']).setRequired(true);
+
+  // Q4
+  form.addScaleItem().setTitle('How likely are you to try an app that finds your crew and locks a shoot date?')
+    .setBounds(1, 5).setLabels('Not likely', 'Very likely').setRequired(true);
+
+  // Q5 with Other -> required text
+  var q5 = form.addMultipleChoiceItem().setTitle('What do you do?').setRequired(true);
+  var p5 = form.addPageBreakItem().setTitle('Tell us more');
+  form.addTextItem().setTitle('You picked Other: what do you do?').setRequired(true);
+  var p6 = form.addPageBreakItem().setTitle('Last one');
+  q5.setChoices([
+    q5.createChoice('Student', p6), q5.createChoice('Full-time job', p6),
+    q5.createChoice('Freelance', p6), q5.createChoice('Other', p5)
+  ]);
+
+  // Q6 optional
+  form.addParagraphTextItem().setTitle('What would make a free shoot feel unfair? (optional)').setRequired(false);
+
+  Logger.log('RESPONDER LINK: ' + form.getPublishedUrl());
+  Logger.log('SHORT LINK: ' + form.shortenFormUrl(form.getPublishedUrl()));
+  Logger.log('EDIT LINK: ' + form.getEditUrl());
+}

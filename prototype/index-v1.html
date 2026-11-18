@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Onset — prototype</title>
+<style>
+:root{--bg:#F5F0E6;--page:#E8E2D4;--ink:#111;--muted:#6b665c;--line:#111;--accent:#8a1c1c;--font:"Times New Roman",Times,serif;--fs:13px;--lw:1px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--page);font-family:var(--font);color:var(--ink);font-size:var(--fs);min-height:100vh;display:flex;align-items:center;justify-content:center}
+.phone{width:390px;height:844px;background:var(--bg);border:var(--lw) solid var(--line);position:relative;overflow:hidden}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;padding:18px 22px 22px;overflow-y:auto;overflow-x:hidden}
+.screen.on{display:flex}
+.top{display:flex;justify-content:space-between;align-items:center;border-bottom:var(--lw) solid var(--line);padding-bottom:8px;margin-bottom:16px;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.back{background:none;border:0;font:inherit;cursor:pointer;color:var(--ink)}
+h1{font-weight:normal;font-size:26px;margin-bottom:6px}h2{font-weight:normal;font-size:17px;margin:14px 0 6px}
+.muted{color:var(--muted)}.small{font-size:11px}
+label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;margin:12px 0 4px}
+input[type=text],input[type=email]{width:100%;border:0;border-bottom:var(--lw) solid var(--line);background:none;font:inherit;font-size:15px;padding:4px 0;outline:none}
+input[type=range]{width:100%;accent-color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:var(--lw) solid var(--line);padding:3px 9px;cursor:pointer;background:none;font:inherit}
+.chip.sel{background:var(--ink);color:var(--bg)}
+.btn{border:var(--lw) solid var(--line);background:var(--ink);color:var(--bg);font:inherit;font-size:15px;padding:10px;width:100%;cursor:pointer;margin-top:14px}
+.btn.ghost{background:none;color:var(--ink)}
+.spacer{flex:1}
+.box{border:var(--lw) solid var(--line);padding:12px;margin-top:10px}
+.row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:var(--lw) solid var(--line)}
+.row:last-child{border-bottom:0}
+.note{font-style:italic;font-size:11px;color:var(--muted);margin-top:10px;border-top:var(--lw) solid var(--line);padding-top:8px}
+.card{border:var(--lw) solid var(--line);padding:22px;height:330px;display:flex;flex-direction:column;transition:transform .3s,opacity .3s;background:var(--bg)}
+.card .big{font-size:40px}
+.card.out-l{transform:translateX(-420px) rotate(-12deg);opacity:0}.card.out-r{transform:translateX(420px) rotate(12deg);opacity:0}
+.two{display:flex;gap:10px}.two .btn{flex:1}
+.overlay{position:absolute;inset:0;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;z-index:5;text-align:center;padding:30px}
+.overlay.on{display:flex;animation:fade .3s}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.cal{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.mini{border:var(--lw) solid var(--line);padding:5px;font-size:10px}
+.mini .d{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;margin-top:3px}
+.mini .d i{height:6px;border:.5px solid var(--line)}.mini .d i.b{background:var(--ink)}
+.suggest{border:2px solid var(--line);padding:16px;text-align:center;margin-top:14px;position:relative}
+.suggest .date{font-size:34px}
+.stamp{position:absolute;top:50%;left:50%;border:3px solid var(--accent);color:var(--accent);font-size:26px;padding:4px 14px;letter-spacing:.1em;white-space:nowrap;background:rgba(245,240,230,.6);text-transform:uppercase;transform:translate(-50%,-50%) rotate(-10deg) scale(3);opacity:0;pointer-events:none}
+.locked .stamp{transform:translate(-50%,-50%) rotate(-10deg) scale(1);opacity:1;animation:stamp .45s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes stamp{to{transform:translate(-50%,-50%) rotate(-10deg) scale(1);opacity:1}}
+.locked{animation:shake .3s .35s}
+@keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.msg{margin:6px 0;max-width:80%;border:var(--lw) solid var(--line);padding:6px 9px}
+.msg.me{margin-left:auto;background:var(--ink);color:var(--bg)}
+.msg b{display:block;font-size:10px;font-weight:normal;text-transform:uppercase;letter-spacing:.06em}
+.stars span{cursor:pointer;font-size:18px}
+.prog{height:4px;border:var(--lw) solid var(--line);margin:6px 0}.prog div{height:100%;background:var(--ink);transition:width .5s}
+.check{display:inline-block;width:12px;height:12px;border:var(--lw) solid var(--line);margin-right:6px;vertical-align:-1px;text-align:center;line-height:10px;font-size:10px}
+</style></head><body>
+<div class="phone" id="phone">
+
+<section class="screen" data-s="1"><div class="top"><span></span><span>1/9</span></div>
+<div class="spacer"></div><h1>Onset</h1><p class="muted">Find your crew. Lock the date. Shoot the film.</p>
+<label>School or regular email</label><input type="email" id="email" placeholder="you@school.edu" value="maya.r@fakeschool.edu">
+<button class="btn" data-next>Continue</button><p class="note">Sample prototype — all people and data are fictional.</p></section>
+
+<section class="screen" data-s="2"><div class="top"><button class="back">← Back</button><span>Profile 2/9</span></div>
+<h1>About you</h1><label>Name</label><input type="text" value="Maya Reyes">
+<label>Role</label><div class="chips single"><button class="chip sel">Writer-Director</button><button class="chip">DP</button><button class="chip">Editor</button><button class="chip">Gaffer</button><button class="chip">Actor</button><button class="chip">Sound</button></div>
+<label>Genres</label><div class="chips"><button class="chip sel">Horror</button><button class="chip">Drama</button><button class="chip">Comedy</button><button class="chip">Sci-fi</button></div>
+<label>Reel link</label><input type="text" value="vimeo.com/example-reel">
+<label>Minimum rate: <span id="rv">$0</span>/day</label><input type="range" min="0" max="500" step="10" value="0" id="rate">
+<div class="spacer"></div><button class="btn" data-next>Save profile</button></section>
+
+<section class="screen" data-s="3"><div class="top"><button class="back">← Back</button><span>3/9</span></div>
+<h1>What brings you here?</h1><p class="muted">You can switch any time.</p>
+<button class="btn" data-next style="margin-top:30px;padding:28px">I have a script</button>
+<button class="btn ghost" data-next style="padding:28px">I want to crew</button>
+<p class="note">Give and get: crew one project to unlock posting. (Prototype: unlocked — you crewed “Night Bus” in Sept.)</p></section>
+
+<section class="screen" data-s="4"><div class="top"><button class="back">← Back</button><span>Post 4/9</span></div>
+<h1>Post a project</h1><label>Title</label><input type="text" value="Basement Tapes">
+<label>Genre</label><div class="chips single"><button class="chip sel">Horror</button><button class="chip">Drama</button><button class="chip">Comedy</button><button class="chip">Sci-fi</button></div>
+<label>Roles needed</label><div class="chips"><button class="chip sel">DP</button><button class="chip sel">Gaffer</button><button class="chip sel">Sound</button><button class="chip sel">Editor</button><button class="chip">Actor</button></div>
+<label>Shoot window</label><input type="text" value="Any weekend in Nov">
+<label>Budget</label><p>Under $5K total. Meals + travel covered.</p>
+<div class="spacer"></div><button class="btn" data-next>Post &amp; find crew</button></section>
+
+<section class="screen" data-s="5"><div class="top"><button class="back">← Back</button><span>Match 5/9</span></div>
+<p class="small muted">Crew for <i>Basement Tapes</i> · <span id="mcount">0</span>/4 connected</p>
+<div id="cardwrap" style="margin-top:10px"></div>
+<div class="two"><button class="btn ghost" id="skip">Skip</button><button class="btn" id="connect">Connect</button></div>
+<div class="spacer"></div><button class="btn ghost" data-next>Go to crew board →</button>
+<div class="overlay" id="match"><p class="small muted">IT'S A MATCH</p><h1 style="font-size:40px;margin:10px 0" id="mname"></h1><p id="mrole"></p><button class="btn" id="mok" style="width:200px">Keep going</button></div></section>
+
+<section class="screen" data-s="6"><div class="top"><button class="back">← Back</button><span>Crew 6/9</span></div>
+<h1>Crew board</h1><p><span id="fill">3</span>/4 roles filled</p><div class="prog"><div id="pbar" style="width:75%"></div></div>
+<div class="box" id="board"></div><button class="btn ghost" id="fillLast">Confirm Alex (Editor)</button>
+<div class="spacer"></div><button class="btn" data-next>Pick a date</button></section>
+
+<section class="screen" data-s="7"><div class="top"><button class="back">← Back</button><span>Date 7/9</span></div>
+<h1>Pick a date</h1><p class="small muted">4 calendars synced · November 2026</p>
+<div class="cal" id="cals" style="margin-top:10px"></div>
+<div class="suggest" id="sug"><p class="small muted">EVERYONE IS FREE</p><div class="date">Sat Nov 14</div><p class="small">Call 8:00 AM · wrap by 8:00 PM</p><div class="stamp">Date locked</div></div>
+<button class="btn" id="lock">Lock date</button>
+<p class="note">Nobody pays to confirm. No-show fee only if the organizer confirms a no-show.</p>
+<div class="spacer"></div><button class="btn ghost" data-next id="toChat" style="visibility:hidden">Open crew chat →</button></section>
+
+<section class="screen" data-s="8"><div class="top"><button class="back">← Back</button><span>Chat 8/9</span></div>
+<h1 style="font-size:20px">Basement Tapes crew</h1><p class="small muted">Auto-created · 5 members</p>
+<div class="box"><p class="small muted">CALL SHEET</p>
+<div class="row"><span>Date</span><span>Sat Nov 14</span></div><div class="row"><span>Call</span><span>8:00 AM</span></div>
+<div class="row"><span>Location</span><span>12 Elm Ct (basement), fictional</span></div><div class="row"><span>Roles</span><span>Dir · DP · Gaffer · Sound · Ed</span></div></div>
+<div style="margin-top:10px"><div class="msg"><b>Jordan · DP</b>Bringing the FX3 + two primes.</div>
+<div class="msg"><b>Sam · Gaffer</b>Need to know outlet count down there 👀</div>
+<div class="msg me"><b>Maya</b>4 outlets, one breaker. Photos tonight.</div>
+<div class="msg"><b>Riya · Sound</b>I'll scout room tone Friday.</div></div>
+<div class="spacer"></div><button class="btn" data-next>After the shoot →</button></section>
+
+<section class="screen" data-s="9"><div class="top"><button class="back">← Back</button><span>Wrap 9/9</span></div>
+<h1>That's a wrap</h1>
+<div class="box" style="text-align:center"><p class="small muted">EDIT DEADLINE</p><div style="font-size:30px">Edit due in 12 days</div><p class="small">Alex · Editor · Thu Nov 26</p></div>
+<div class="box"><p class="small muted">SCREENING NIGHT</p><p style="font-size:16px">Fri Dec 4 · 7:30 PM</p><p class="small">Back room, Lumen Café (fictional)</p></div>
+<div class="box"><p class="small">✓ Credits added to everyone's profile: <i>Basement Tapes</i> (2026)</p></div>
+<h2>Rate your crew</h2><div id="rates"></div>
+<h2>Crew rates the director</h2><div class="row"><span>Maya Reyes</span><span class="stars">★★★★★</span></div>
+<p class="note">Directors are rated too. Ratings show after both sides submit.</p>
+<button class="btn ghost" id="restart">Start over</button></section>
+</div>
+<script>
+(function(){
+var cur=1,hist=[];
+function go(n,push){if(push!==false)hist.push(cur);cur=n;document.querySelectorAll('.screen').forEach(function(s){s.classList.toggle('on',+s.dataset.s===n)});}
+document.querySelectorAll('[data-next]').forEach(function(b){b.onclick=function(){go(cur+1)}});
+document.querySelectorAll('.back').forEach(function(b){b.onclick=function(){go(hist.length?hist.pop():Math.max(1,cur-1),false)}});
+document.querySelectorAll('.chips').forEach(function(c){c.addEventListener('click',function(e){var t=e.target;if(!t.classList.contains('chip'))return;if(c.classList.contains('single'))c.querySelectorAll('.chip').forEach(function(x){x.classList.remove('sel')});t.classList.toggle('sel')})});
+var rate=document.getElementById('rate');rate.oninput=function(){document.getElementById('rv').textContent='$'+rate.value};
+var people=[{n:'Jordan',r:'DP',g:'Horror',m:'$0 min',x:'4 shorts · owns a Sony FX3'},{n:'Sam',r:'Gaffer',g:'Horror, Thriller',m:'$50 min',x:'2 shorts · has a light kit'},{n:'Riya',r:'Sound',g:'Drama, Horror',m:'$0 min',x:'Boom + Zoom F6'},{n:'Alex',r:'Editor',g:'Horror',m:'$50 flat',x:'6 shorts · Resolve'}],i=0,matched=0;
+var wrap=document.getElementById('cardwrap');
+function card(){if(i>=people.length){wrap.innerHTML='<div class="card"><div class="spacer"></div><p>That\'s everyone for now.</p><p class="small muted">Head to your crew board.</p><div class="spacer"></div></div>';return}
+var p=people[i];wrap.innerHTML='<div class="card" id="c"><p class="small muted">'+(i+1)+' of '+people.length+'</p><div class="spacer"></div><div class="big">'+p.n+'</div><p style="font-size:17px">'+p.r+'</p><div class="box"><div class="row"><span>Genres</span><span>'+p.g+'</span></div><div class="row"><span>Rate</span><span>'+p.m+'</span></div><div class="row"><span>Work</span><span>'+p.x+'</span></div></div></div>'}
+function swipe(dir){var c=document.getElementById('c');if(!c)return;c.classList.add(dir>0?'out-r':'out-l');var p=people[i];setTimeout(function(){i++;card();if(dir>0){matched++;document.getElementById('mcount').textContent=matched;document.getElementById('mname').textContent=p.n;document.getElementById('mrole').textContent=p.r+' · wants in on Basement Tapes';document.getElementById('match').classList.add('on')}},300)}
+document.getElementById('skip').onclick=function(){swipe(-1)};document.getElementById('connect').onclick=function(){swipe(1)};
+document.getElementById('mok').onclick=function(){document.getElementById('match').classList.remove('on')};card();
+var roles=[['DP','Jordan',1],['Gaffer','Sam',1],['Sound','Riya',1],['Editor','Alex (pending)',0]];
+function board(){var f=roles.filter(function(r){return r[2]}).length;document.getElementById('fill').textContent=f;document.getElementById('pbar').style.width=f*25+'%';
+document.getElementById('board').innerHTML=roles.map(function(r){return '<div class="row"><span><span class="check">'+(r[2]?'✓':'')+'</span>'+r[0]+'</span><span class="muted">'+r[1]+'</span></div>'}).join('');}
+board();document.getElementById('fillLast').onclick=function(){roles[3]=['Editor','Alex',1];board();this.style.visibility='hidden'};
+var names=['Maya','Jordan','Sam','Riya'];document.getElementById('cals').innerHTML=names.map(function(n,k){var d='';for(var j=0;j<28;j++){var busy=(j*7+k*5)%3===0&&j!==13;d+='<i class="'+(busy?'b':'')+'"></i>'}return '<div class="mini">'+n+' ✓<div class="d">'+d+'</div></div>'}).join('');
+document.getElementById('lock').onclick=function(){var s=document.getElementById('sug');s.classList.remove('locked');void s.offsetWidth;s.classList.add('locked');this.textContent='Locked · invites sent';this.disabled=true;document.getElementById('toChat').style.visibility='visible'};
+document.getElementById('rates').innerHTML=['Jordan · DP','Sam · Gaffer','Riya · Sound','Alex · Editor'].map(function(n){return '<div class="row"><span>'+n+'</span><span class="stars">'+[1,2,3,4,5].map(function(v){return '<span data-v="'+v+'">☆</span>'}).join('')+'</span></div>'}).join('');
+document.querySelectorAll('#rates .stars').forEach(function(s){s.onclick=function(e){var v=+e.target.dataset.v;if(!v)return;s.querySelectorAll('span').forEach(function(x){x.textContent=+x.dataset.v<=v?'★':'☆'})}});
+document.getElementById('restart').onclick=function(){hist=[];go(1,false)};
+var h=location.hash.match(/s(\d)/);go(h?+h[1]:1,false);
+if(/lock/.test(location.hash))document.getElementById('lock').click();
+if(/match/.test(location.hash))document.getElementById('connect').click();
+window.__ok=true;
+})();
+</script></body></html>
